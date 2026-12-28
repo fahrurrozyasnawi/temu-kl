@@ -176,7 +176,7 @@ const FormInspection = () => {
                   </option>
                   <option value="SGL">SUMBER GALI</option>
                   <option value="PMA">PENAMPUNGAN MATA AIR/MATA AIR</option>
-                  <option value="PPAH)">
+                  <option value="PPAH">
                     PENGUMPULAN DAN PENYIMPANAN AIR HUJAN (PPAH)
                   </option>
                 </TextField>

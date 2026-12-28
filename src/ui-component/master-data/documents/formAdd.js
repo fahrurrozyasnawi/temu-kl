@@ -28,7 +28,7 @@ import { MasterDataContext } from 'contexts/MasterData';
 import TPPAssesments from 'utils/assesments/tpp';
 import CustomDatePicker from 'ui-component/components/forms/CustomDatePicker';
 import FileUploadDropzone from 'ui-component/components/forms/FileUploadDropzone';
-import { debounce } from 'lodash';
+import useSubmitLock from 'hooks/useSubmitLock';
 import { logError } from 'utils/logError';
 
 const FormAdd = ({
@@ -43,8 +43,8 @@ const FormAdd = ({
   const { dataUser } = useContext(AuthContext);
 
   // state
-  const [isSubmit, setIsSubmit] = useState(false);
-  const [file, setFile] = useState({ file: null, filename: '' });
+  const { isSubmit, lock, unlock } = useSubmitLock();
+  const [file, setFile] = useState(null); // file yang akan diunggah
   const [files, setFiles] = useState([]);
 
   const initialValues = {
@@ -61,7 +61,6 @@ const FormAdd = ({
   const {
     register,
     control,
-    setValue,
     watch,
     getValues,
     reset,
@@ -75,75 +74,73 @@ const FormAdd = ({
   // update state
   useEffect(() => {
     reset(initialValues);
-
-    if (edit && data) {
-      setFiles([{ name: data?.filename }]);
-    }
+    setFile(null);
+    setFiles(edit && data ? [{ name: data?.filename }] : []);
   }, [data, reset]);
 
-  const onSubmit = debounce(async (values) => {
-    setIsSubmit(true);
-    if (edit) {
-      await API.putDocument(data?._id, values)
-        .then((res) => {
-          if (file.file) {
-            onSubmitFile();
-          }
-          toast.success('Berhasil mengubah data');
-          updateState((prev) => !prev);
-          setFile({ file: null, filename: '' });
-          reset();
-          onClose();
-          setIsSubmit(false);
-        })
-        .catch((err) => {
-          logError('err update user', err);
-          reset();
-          toast.error('Terjadi kesalahan, silakhkan coba kembali');
-          setIsSubmit(false);
-        });
-    } else {
-      await API.postDocument(values)
-        .then((res) => {
-          if (file.file) {
-            onSubmitFile();
-            toast.success('Berhasil menambah data');
-            updateState((prev) => !prev);
-            reset();
-            setFile({ file: null, filename: '' });
-            onClose();
-            setIsSubmit(false);
-          } else {
-            toast.error('Harap memilih file terlebih dahulu');
-            setIsSubmit(false);
-          }
-          // console.log('res', res);
-        })
-        .catch((err) => {
-          onClose();
-          // console.log('err add user', err.response?.data?.msg);
-          if (err.response?.data?.msg) {
-            reset();
-            toast.error(err.response?.data?.msg);
-            return;
-          }
-          reset();
-          toast.error('Terjadi kesalahan, silahkan coba kembali!!');
-          logError('error', err);
-          setIsSubmit(false);
-        });
+  // form tidak dilepas saat dialog ditutup, jadi isinya dikosongkan di sini
+  const closeForm = () => {
+    reset(initialValues);
+    setFile(null);
+    setFiles([]);
+    onClose();
+  };
+
+  const onSubmit = async (values) => {
+    if (!edit && !file) {
+      toast.error('Harap memilih file terlebih dahulu');
+      return;
     }
-  }, 500);
+    if (!lock()) return;
 
-  const onSubmitFile = async () => {
-    const data = new FormData();
-    if (file.name !== '') {
-      data.append('doc', file.file);
+    const payload = {
+      ...values,
+      filename: file ? file.name : data?.filename || ''
+    };
 
-      await API.uploadDocument(data).catch((err) =>
-        logError('err image ', err)
+    // data disimpan lebih dulu: backend menolak nama file yang sudah ada
+    try {
+      const res = edit
+        ? await API.putDocument(data?._id, payload)
+        : await API.postDocument(payload);
+      // saat 401, interceptor mengalihkan ke login dan tidak memberi respons
+      if (!res) {
+        unlock();
+        return;
+      }
+    } catch (err) {
+      logError('err save document', err);
+      toast.error(
+        err.response?.data?.msg || 'Terjadi kesalahan, silahkan coba kembali'
+      );
+      unlock();
+      return;
+    }
+
+    try {
+      if (file) await uploadFile(file);
+      toast.success(edit ? 'Berhasil mengubah data' : 'Berhasil menambah data');
+    } catch (err) {
+      logError('err upload document', err);
+      const reason = err.response?.data?.msg;
+      toast.error(
+        'Data tersimpan, tetapi file belum terunggah' +
+          (reason ? ` (${reason})` : '') +
+          '. Unggah ulang lewat Edit.'
       );
     }
+
+    updateState((prev) => !prev);
+    closeForm();
+    unlock();
+  };
+
+  const uploadFile = async (selected) => {
+    const form = new FormData();
+    form.append('doc', selected);
+
+    const res = await API.uploadDocument(form);
+    if (!res) throw new Error('Upload tanpa respons');
   };
 
   const handleDropFile = useCallback((acceptedFiles) => {
@@ -158,17 +155,13 @@ const FormAdd = ({
         return;
       }
       setFiles(acceptedFiles);
-      setFile((prev) => ({
-        ...prev,
-        file: file,
-        filename: file.name
-      }));
-      setValue('filename', file.name);
+      setFile(file);
     });
   }, []);
 
   const handleRemoveFile = () => {
     setFiles([]);
+    setFile(null);
   };
 
   // console.log('get values', watch('type'));
@@ -228,15 +221,18 @@ const FormAdd = ({
             <Grid item xs={12}>
               <Stack justifyContent="flex-end" direction="row" gap={1}>
                 {!preview && (
-                  <Button type="submit" variant="contained" color="primary">
+                  <Button
+                    type="submit"
+                    variant="contained"
+                    color="primary"
+                    disabled={isSubmit}
+                  >
                     Simpan
                   </Button>
                 )}
                 <Button
-                  onClick={() => {
-                    reset(initialValues);
-                    onClose();
-                  }}
+                  onClick={closeForm}
+                  disabled={isSubmit}
                   variant="contained"
                   color="grey"
                 >
