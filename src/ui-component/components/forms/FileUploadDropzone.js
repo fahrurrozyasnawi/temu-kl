@@ -10,6 +10,7 @@ import { useDropzone } from 'react-dropzone';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { Fragment } from 'react';
+import { hasExtension } from 'utils/files';
 
 const UploadImagesWrapper = styled(Box)(({ theme }) => ({
   overflow: 'hidden',
@@ -69,14 +70,30 @@ const CameraIconButton = styled(IconButton)(({ theme }) => {
 }); // --------------------------------------------------------------
 
 // --------------------------------------------------------------
-const FileUploadDropzone = ({ onDrop, handleRemoveFile, files, title }) => {
+// `extensions`: daftar ekstensi yang boleh, mis. ['.pdf']. Penilaian hanya dari
+// ekstensi (bukan tipe MIME), jadi prop `accept` react-dropzone tidak dipakai.
+// `onDrop(acceptedFiles, fileRejections)` diteruskan dari react-dropzone.
+const FileUploadDropzone = ({
+  onDrop,
+  handleRemoveFile,
+  files,
+  title,
+  extensions
+}) => {
   const { getRootProps, getInputProps } = useDropzone({
-    accept: {
-      'application/*': []
-    },
+    validator: (file) =>
+      !extensions || hasExtension(file.name, extensions)
+        ? null
+        : { code: 'file-invalid-type', message: 'File type is not allowed' },
     onDrop,
-    maxFiles: 1
+    multiple: false,
+    // pemilih File System Access tidak memakai atribut `accept` pada input
+    useFsAccessApi: false
   });
+  const inputProps = {
+    accept: extensions?.join(','),
+    placeholder: 'Select click to browse'
+  };
   return (
     <Card
       sx={{
@@ -103,10 +120,7 @@ const FileUploadDropzone = ({ onDrop, handleRemoveFile, files, title }) => {
                       fontSize: 24
                     }}
                   />
-                  <input
-                    {...getInputProps()}
-                    placeholder="Select click to browse"
-                  />
+                  <input {...getInputProps(inputProps)} />
                 </IconButton>
 
                 <IconButton onClick={() => handleRemoveFile(file)}>
@@ -147,8 +161,14 @@ const FileUploadDropzone = ({ onDrop, handleRemoveFile, files, title }) => {
             Select click to browse
           </Typography>
 
-          <input {...getInputProps()} placeholder="Select click to browse" />
+          <input {...getInputProps(inputProps)} />
         </Box>
+      )}
+
+      {extensions && (
+        <Typography variant="caption" display="block" mt={1}>
+          Jenis file yang boleh: {extensions.join(', ')}
+        </Typography>
       )}
     </Card>
   );

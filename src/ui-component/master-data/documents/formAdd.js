@@ -29,6 +29,7 @@ import TPPAssesments from 'utils/assesments/tpp';
 import CustomDatePicker from 'ui-component/components/forms/CustomDatePicker';
 import FileUploadDropzone from 'ui-component/components/forms/FileUploadDropzone';
 import useSubmitLock from 'hooks/useSubmitLock';
+import { DOCUMENT_EXTENSIONS } from 'utils/files';
 import { logError } from 'utils/logError';
 
 const FormAdd = ({
@@ -143,7 +144,18 @@ const FormAdd = ({
     if (!res) throw new Error('Upload tanpa respons');
   };
 
-  const handleDropFile = useCallback((acceptedFiles) => {
+  const handleDropFile = useCallback((acceptedFiles, fileRejections) => {
+    if (acceptedFiles.length + fileRejections.length > 1) {
+      toast.error('Hanya boleh memilih satu file');
+      return;
+    }
+    if (fileRejections.length > 0) {
+      toast.error(
+        `Jenis file tidak diizinkan. Gunakan: ${DOCUMENT_EXTENSIONS.join(', ')}`
+      );
+      return;
+    }
+
     const maxSize = 2 * 1024 * 1024;
 
     // const timestamps = new Date().getTime();
@@ -214,6 +226,7 @@ const FormAdd = ({
                 files={files}
                 title="Upload File"
                 onDrop={handleDropFile}
+                extensions={DOCUMENT_EXTENSIONS}
                 handleRemoveFile={handleRemoveFile}
               />
             </Grid>

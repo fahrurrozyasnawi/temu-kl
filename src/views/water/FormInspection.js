@@ -108,7 +108,8 @@ const FormInspection = () => {
     // console.log('values', values);
     values.year = new Date(values.year).getFullYear();
 
-    const newValues = { ...values, ...dataGenInfoJSON };
+    // isian form inspeksi menang atas data informasi umum dari localStorage
+    const newValues = { ...dataGenInfoJSON, ...values };
 
     if (_id) {
       await API.putWater(_id, newValues)
@@ -339,7 +340,7 @@ const FormInspection = () => {
                   disabled={layoutMode === 'view'}
                   label="LU"
                   fullWidth
-                  {...register('geoLocation.lu')}
+                  {...register('loc.lu')}
                 />
               </Grid>
               <Grid item xs={6}>
@@ -347,7 +348,7 @@ const FormInspection = () => {
                   disabled={layoutMode === 'view'}
                   label="LS"
                   fullWidth
-                  {...register('geoLocation.ls')}
+                  {...register('loc.ls')}
                 />
               </Grid>
 

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { toast } from 'react-hot-toast';
 
 import FormAdd from './formAdd';
+import { DOCUMENT_EXTENSIONS } from 'utils/files';
 
 // axios asli (build CJS agar terbaca Jest), hanya adapternya yang diganti,
 // sehingga interceptor di src/api ikut teruji
@@ -67,15 +68,20 @@ const fill = async (name = 'Dok', type = 'water') => {
   });
 };
 
-const pick = async (filename) => {
+const makeFile = (filename, type = 'application/pdf', size = 3) =>
+  new File(['a'.repeat(size)], filename, { type });
+
+const pickFiles = async (files) => {
   const input = dropzone();
-  const file = new File(['isi'], filename, { type: 'application/pdf' });
-  Object.defineProperty(input, 'files', { value: [file], configurable: true });
+  Object.defineProperty(input, 'files', { value: files, configurable: true });
   await act(async () => {
     input.dispatchEvent(new Event('change', { bubbles: true }));
   });
   await tick();
 };
+
+const pick = (filename, type, size) =>
+  pickFiles([makeFile(filename, type, size)]);
 
 const removeFile = () =>
   act(async () => {
@@ -289,4 +295,76 @@ test('menutup form edit tidak membawa file ke dokumen baru', async () => {
   await fill();
   await save();
   expect(calls).toHaveLength(0);
+});
+
+const wrongType = `Jenis file tidak diizinkan. Gunakan: ${DOCUMENT_EXTENSIONS.join(
+  ', '
+)}`;
+
+test('dialog file dan teks bantuan memakai daftar yang sama', () => {
+  expect(dropzone().accept).toBe(DOCUMENT_EXTENSIONS.join(','));
+  expect(dropzone().multiple).toBe(false);
+  expect(document.body.textContent).toContain(
+    `Jenis file yang boleh: ${DOCUMENT_EXTENSIONS.join(', ')}`
+  );
+});
+
+test.each(
+  DOCUMENT_EXTENSIONS.flatMap((ext) => [
+    [`berkas${ext}`, ''],
+    [`BERKAS${ext.toUpperCase()}`, 'application/octet-stream']
+  ])
+)('%s (MIME "%s") diterima', async (filename, type) => {
+  await pick(filename, type);
+
+  expect(document.body.textContent).toContain(filename);
+  expect(toast.error).not.toHaveBeenCalled();
+});
+
+test.each([
+  ['foto.png', 'image/png'],
+  ['program.exe', 'application/x-msdownload'],
+  ['program.exe', 'application/pdf'],
+  ['laporan.pdf.exe', ''],
+  ['tanpa-ekstensi', 'application/pdf'],
+  ['pdf', ''],
+  ['.pdf', 'application/pdf']
+])(
+  '%s (MIME "%s") ditolak, file sebelumnya tetap ada',
+  async (filename, type) => {
+    await fill();
+    await pick('lama.csv', '');
+    await pick(filename, type);
+
+    expect(toast.error).toHaveBeenCalledWith(wrongType);
+    await save();
+    expect(body(0).filename).toBe('lama.csv');
+    expect(calls[1].data.get('doc').name).toBe('lama.csv');
+  }
+);
+
+test.each([[['a.pdf', 'b.pdf']], [['a.pdf', 'b.exe']], [['a.exe', 'b.exe']]])(
+  '%s sekaligus ditolak dengan pesan',
+  async (names) => {
+    await fill();
+    await pick('lama.pdf');
+    await pickFiles(names.map((name) => makeFile(name)));
+
+    expect(toast.error).toHaveBeenCalledTimes(1);
+    expect(toast.error).toHaveBeenCalledWith('Hanya boleh memilih satu file');
+    await save();
+    expect(body(0).filename).toBe('lama.pdf');
+  }
+);
+
+test('file di atas 2 MB ditolak, file sebelumnya tetap ada', async () => {
+  await fill();
+  await pick('lama.pdf');
+  await pick('besar.pdf', 'application/pdf', 2 * 1024 * 1024 + 1);
+
+  expect(toast.error).toHaveBeenCalledWith(
+    'Ukuran file terlalu besar. Pastikan ukuran file tidak lebih dari 2 MB'
+  );
+  await save();
+  expect(body(0).filename).toBe('lama.pdf');
 });
