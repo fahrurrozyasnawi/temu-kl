@@ -23,8 +23,6 @@ import { getLabel } from 'utils/generator';
 const DialogFormPrint = ({ open, onClose }) => {
   const { dataTPPAssesment } = useContext(TPPContext);
 
-  console.log('data tpp assesment', dataTPPAssesment);
-
   const componentRef = useRef();
 
   const handlePrintOut = useReactToPrint({

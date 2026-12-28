@@ -35,6 +35,7 @@ import { strengthColor, strengthIndicator } from 'utils/password-strength';
 // assets
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
+import { logError } from 'utils/logError';
 
 // ===========================|| FIREBASE - REGISTER ||=========================== //
 
@@ -160,7 +161,7 @@ const FirebaseRegister = ({ ...others }) => {
               setSubmitting(false);
             }
           } catch (err) {
-            console.error(err);
+            logError('error', err);
             if (scriptedRef.current) {
               setStatus({ success: false });
               setErrors({ submit: err.message });

@@ -21,6 +21,7 @@ import CustomAutocomplete from 'ui-component/components/forms/CustomAutocomplete
 import { MasterDataContext } from 'contexts/MasterData';
 import TPPAssesments from 'utils/assesments/tpp';
 import CustomDatePicker from 'ui-component/components/forms/CustomDatePicker';
+import { logError } from 'utils/logError';
 
 const initialValuesReset = {
   govermentState: undefined,
@@ -130,7 +131,7 @@ const FormAdd = ({
         // console.log('data', data);
         setAreas((prev) => ({ ...prev, ward: data }));
       } catch (error) {
-        console.log('error', error);
+        logError('error', error);
       }
     };
 
@@ -153,8 +154,6 @@ const FormAdd = ({
   useEffect(() => {}, [watch('class.value')]);
 
   const onSubmit = async (values) => {
-    console.log('values', values);
-
     if (edit) {
       await API.putSanitary(data?._id, values)
         .then((res) => {
@@ -164,7 +163,7 @@ const FormAdd = ({
           onClose();
         })
         .catch((err) => {
-          console.log('err update user', err);
+          logError('err update user', err);
           reset();
           toast.error('Terjadi kesalahan, silakhkan coba kembali');
         });

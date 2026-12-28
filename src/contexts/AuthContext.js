@@ -4,6 +4,7 @@ import StaticVar from 'config/StaticVar';
 import { removeToken } from 'utils/token';
 import { decodeToken, isExpired } from 'react-jwt';
 import API from 'api';
+import { logError } from 'utils/logError';
 // import https from 'https';
 
 export const AuthContext = createContext({});
@@ -13,26 +14,48 @@ const AuthProvider = (props) => {
   const [accessToken, setAccessToken] = useState(null);
   const [dataUser, setDataUser] = useState({});
 
+  // status data user: 'loading' | 'ready' | 'error'
+  const [userStatus, setUserStatus] = useState('loading');
+
+  const logout = useCallback(() => {
+    removeToken();
+
+    setAccessToken(null);
+    setDataUser({});
+    setUserStatus('loading');
+    setIsAuth(false);
+  }, []);
+
   const getDataUser = useCallback(async () => {
     const token = localStorage.getItem('token');
+    if (!token) return;
 
-    if (token) {
-      const _isExpired = isExpired(token);
-      const _decodedToken = decodeToken(token);
-
-      if (!_isExpired) {
-        const { username } = _decodedToken;
-
-        await API.getUsers({ username })
-          .then((res) => {
-            const { data } = res.data;
-            // console.log('data', data);
-            setDataUser(data[0]);
-          })
-          .catch((err) => console.log('err get user', err));
-      }
+    const username = decodeToken(token)?.username;
+    // tanpa username, API mengembalikan semua user
+    if (isExpired(token) || !username) {
+      logout();
+      return;
     }
-  }, []);
+
+    setUserStatus((prev) => (prev === 'ready' ? prev : 'loading'));
+
+    try {
+      const res = await API.getUsers({ username }, { timeout: 15000 });
+      const user = res?.data?.data?.[0];
+
+      // abaikan jawaban milik sesi sebelumnya
+      if (localStorage.getItem('token') !== token) return;
+      if (!user) throw new Error('User not found');
+
+      setDataUser(user);
+      setUserStatus('ready');
+    } catch (err) {
+      if (localStorage.getItem('token') !== token) return;
+
+      logError('err get user', err);
+      setUserStatus((prev) => (prev === 'ready' ? prev : 'error'));
+    }
+  }, [logout]);
 
   const saveTokensToLocalStorage = (token) => {
     localStorage.setItem('token', token);
@@ -56,25 +79,19 @@ const AuthProvider = (props) => {
         // console.log('token result', token);
 
         saveTokensToLocalStorage(token);
+        setDataUser({});
+        setUserStatus('loading');
         getDataUser();
         setIsAuth(true);
 
         // navigate("/");
       })
       .catch((err) => {
-        const { status, msg } = err.response.data;
-
-        if (status === 'error') {
-          throw Error(msg);
-        }
+        logError('err login', err);
+        throw Error(
+          err.response?.data?.msg || 'Gagal masuk, silahkan coba lagi'
+        );
       });
-  };
-
-  const logout = () => {
-    removeToken();
-
-    setAccessToken(null);
-    setIsAuth(false);
   };
 
   useEffect(() => {
@@ -91,6 +108,7 @@ const AuthProvider = (props) => {
         isAuth,
         accessToken,
         dataUser,
+        userStatus,
         login,
         logout,
         getDataUser

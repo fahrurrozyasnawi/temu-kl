@@ -28,8 +28,11 @@ import { TPPContext } from 'contexts/TPPContext';
 import { getLabel } from 'utils/generator';
 import CustomDatePicker from 'ui-component/components/forms/CustomDatePicker';
 import API from 'api';
+import { calculateTPPScore } from 'utils/score';
+import useSubmitLock from 'hooks/useSubmitLock';
 import { toast } from 'react-hot-toast';
 import CustomAutocomplete from 'ui-component/components/forms/CustomAutocomplete';
+import { logError } from 'utils/logError';
 
 const OnlineAssesment = () => {
   const { _id, type } = useParams();
@@ -40,7 +43,7 @@ const OnlineAssesment = () => {
     useContext(TPPContext);
 
   // useState
-  const [isSubmit, setIsSubmit] = useState(false);
+  const { isSubmit, lock, unlock } = useSubmitLock();
 
   // use effect
   useEffect(() => {
@@ -113,27 +116,20 @@ const OnlineAssesment = () => {
       default:
         break;
     }
-    console.log('values', values);
 
-    let score = 0;
-    const assesment = [...values.assesments];
-
-    setIsSubmit(true);
     values.tpp = _id; // add tpp id
+    values.score = calculateTPPScore(values.assesments);
 
-    // values.assesments = removeScoreProperty(assesment);
-    values.score = calculateScore(assesment, score);
-
-    console.log('values', values);
+    if (!lock()) return;
 
     await API.postTPPAssement(values, { tppType: type })
       .then((res) => {
-        console.log('success post data');
         navigate(-1);
         toast.success('Berhasil menambah data');
       })
       .catch((err) => {
-        console.log('err post tpp assesment', err);
+        logError('err post tpp assesment', err);
+        unlock();
         toast.error('Terjadi kesalahan, silahkan dicoba beberapa saat lagi');
       });
   };
@@ -516,23 +512,6 @@ export function RenderItem({
     </Fragment>
   );
 }
-
-const calculateScore = (data, score) => {
-  for (const item of data) {
-    if (item && typeof item === 'object') {
-      for (const [key, value] of Object.entries(item)) {
-        if (value === 'Tidak') {
-          score = score + item.score;
-        }
-        if (key === 'children' && Array.isArray(item.children)) {
-          score = calculateScore(item.children, score);
-        }
-      }
-    }
-  }
-
-  return score;
-};
 
 const removeScoreProperty = (arr) => {
   return arr.map((item) => {

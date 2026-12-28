@@ -21,6 +21,7 @@ import CustomAutocomplete from 'ui-component/components/forms/CustomAutocomplete
 import { MasterDataContext } from 'contexts/MasterData';
 import TPPAssesments from 'utils/assesments/tpp';
 import CustomDatePicker from 'ui-component/components/forms/CustomDatePicker';
+import { logError } from 'utils/logError';
 
 const initialValuesReset = {
   name: '',
@@ -120,7 +121,7 @@ const FormAdd = ({
         // console.log('data', data);
         setAreas((prev) => ({ ...prev, ward: data }));
       } catch (error) {
-        console.log('error', error);
+        logError('error', error);
       }
     };
 
@@ -166,7 +167,6 @@ const FormAdd = ({
       default:
         break;
     }
-    console.log('values', values);
 
     if (edit) {
       await API.putHealthyHouse(data?._id, values)
@@ -177,7 +177,7 @@ const FormAdd = ({
           onClose();
         })
         .catch((err) => {
-          console.log('err update user', err);
+          logError('err update user', err);
           reset();
           toast.error('Terjadi kesalahan, silakhkan coba kembali');
         });
@@ -205,7 +205,6 @@ const FormAdd = ({
   };
 
   const handleTypeTPP = (value) => {
-    console.log('run');
     const { type, ...rest } = initialValuesReset;
 
     reset(rest);

@@ -23,6 +23,7 @@ import { toast } from 'react-hot-toast';
 import CustomTextField from 'ui-component/components/forms/CustomTextField';
 import { MasterDataContext } from 'contexts/MasterData';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
+import { logError } from 'utils/logError';
 
 const FormAdd = ({
   open,
@@ -85,7 +86,6 @@ const FormAdd = ({
         kode: i.kode,
         nama: i.nama
       }));
-      console.log('data', data);
       setAreas((prev) => ({ ...prev, province: data }));
     };
     fetchData();
@@ -109,7 +109,6 @@ const FormAdd = ({
   }, [data, reset]);
 
   const onSubmit = async (values) => {
-    console.log('values', values);
     if (values.puskesmas === '') {
       delete values.puskesmas;
     }
@@ -123,7 +122,7 @@ const FormAdd = ({
           onClose();
         })
         .catch((err) => {
-          console.log('err update user', err);
+          logError('err update user', err);
           reset();
           toast.error('Terjadi kesalahan, silakhkan coba kembali');
         });

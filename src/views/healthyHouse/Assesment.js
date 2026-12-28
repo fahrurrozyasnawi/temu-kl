@@ -28,7 +28,9 @@ import { HealthyHouseContext } from 'contexts/HealthyHouseContext';
 import { getLabel } from 'utils/generator';
 import CustomDatePicker from 'ui-component/components/forms/CustomDatePicker';
 import API from 'api';
+import { calculateHealthyHouseScore } from 'utils/score';
 import { toast } from 'react-hot-toast';
+import { logError } from 'utils/logError';
 
 const OnlineAssesment = () => {
   const { _id, type } = useParams();
@@ -55,27 +57,17 @@ const OnlineAssesment = () => {
   const { handleSubmit, control, register, setValue } = useForm();
 
   const onSubmit = async (values) => {
-    let score = 0;
-    const assesment = [...values.assesments];
     setIsSubmit(true);
     values.hh = _id; // add tpp idrowv
-    // values.assesments = removeScoreProperty(assesment);
-    if (type === 'Jamban Keluarga') {
-      values.score = calculateScore(assesment[1]?.children, score, type);
-    }
-    if (type === 'Sanitasi Rumah Sehat') {
-      values.score = calculateScore(assesment, score, type);
-    }
-    console.log('values', values);
+    values.score = calculateHealthyHouseScore(values.assesments, type);
 
     await API.postHealthyHouseAssement(values, { type })
       .then((res) => {
-        console.log('success post data');
         navigate(-1);
         toast.success('Berhasil menambah data');
       })
       .catch((err) => {
-        console.log('err post tpp assesment', err);
+        logError('err post tpp assesment', err);
         toast.error('Terjadi kesalahan, silahkan dicoba beberapa saat lagi');
       });
   };
@@ -363,29 +355,6 @@ export function RenderItem({
     </Fragment>
   );
 }
-
-const calculateScore = (data, score, type) => {
-  for (const item of data) {
-    if (item && typeof item === 'object') {
-      for (const [key, value] of Object.entries(item)) {
-        if (value === 'Ya') {
-          if (type === 'Jamban Keluarga') {
-            score++;
-          }
-          if (type === 'Sanitasi Rumah Sehat') {
-            console.log('running');
-            score += 10;
-          }
-        }
-        if (key === 'children' && Array.isArray(item.children)) {
-          score = calculateScore(item.children, score, type);
-        }
-      }
-    }
-  }
-
-  return score;
-};
 
 const removeScoreProperty = (arr) => {
   return arr.map((item) => {

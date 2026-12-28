@@ -2,6 +2,7 @@ import axios from 'axios';
 import StaticVar from 'config/StaticVar';
 import { toast } from 'react-hot-toast';
 import { removeToken } from 'utils/token';
+import { logError } from 'utils/logError';
 // import https from 'https';
 
 const api = axios.create({
@@ -25,18 +26,17 @@ api.interceptors.request.use(
     return config;
   },
   (error) => {
-    console.log('error request api');
-    return new Promise.reject(error);
+    logError('error request api', error);
+    return Promise.reject(error);
   }
 );
 
 api.interceptors.response.use(
   (response) => {
-    console.log('res', response);
     return response;
   },
   (error) => {
-    console.log('error resp', error);
+    logError('error resp', error);
     if (error.response?.status === 401) {
       removeToken();
       window.location.href = '/login?expired';
@@ -44,7 +44,6 @@ api.interceptors.response.use(
     }
 
     if (error.code === 'ERR_NETWORK') {
-      console.log('error data', error);
       toast.error(error.code);
       // removeToken();
       // window.location.href = '/login?expired';
@@ -55,7 +54,7 @@ api.interceptors.response.use(
 );
 
 // API
-const getUsers = (params) => api.get(`/users`, { params });
+const getUsers = (params, config) => api.get(`/users`, { ...config, params });
 const getOneUser = (id, params) => api.get(`/users/${id}`, { params });
 const postUser = (data) => api.post('/users', data);
 const putUser = (id, data) => api.put(`/users/${id}`, data);

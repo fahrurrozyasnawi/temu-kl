@@ -1,5 +1,6 @@
 import API from 'api';
 import { createContext, useCallback, useState } from 'react';
+import { logError } from 'utils/logError';
 
 export const HealthyHouseContext = createContext({});
 
@@ -14,10 +15,9 @@ const HealthyHouseProvider = (props) => {
       .then((res) => {
         const { data } = res.data;
 
-        console.log('data', res.data);
         setDataHealthyHouse(data);
       })
-      .catch((err) => console.log('err data healhtyHouse', err));
+      .catch((err) => logError('err data healhtyHouse', err));
   }, []);
 
   const getHealthyHouseAssements = useCallback(async (params) => {
@@ -29,7 +29,7 @@ const HealthyHouseProvider = (props) => {
         setTotalPages(totalPages);
         setHealthyHouseAssesments(data);
       })
-      .catch((err) => console.log('err data healhtyHouse', err));
+      .catch((err) => logError('err data healhtyHouse', err));
   }, []);
 
   const getHealthyHouses = useCallback(async (params) => {
@@ -41,7 +41,7 @@ const HealthyHouseProvider = (props) => {
         setTotalPages(totalPages);
         setHealthyHouses(data);
       })
-      .catch((err) => console.log('err data healhtyHouse', err));
+      .catch((err) => logError('err data healhtyHouse', err));
   }, []);
 
   return (

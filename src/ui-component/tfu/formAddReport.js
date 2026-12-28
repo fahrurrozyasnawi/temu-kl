@@ -18,6 +18,7 @@ import { useForm } from 'react-hook-form';
 import API from 'api';
 import CustomAutocomplete from 'ui-component/components/forms/CustomAutocomplete';
 import CustomDatePicker from 'ui-component/components/forms/CustomDatePicker';
+import { logError } from 'utils/logError';
 
 const FormAddReport = ({ open, onClose, updateState }) => {
   // context
@@ -71,7 +72,7 @@ const FormAddReport = ({ open, onClose, updateState }) => {
         // setValue('report.region', dataUser?.region);
         // setValue('report.district', dataUser?.district);
       } catch (error) {
-        console.log('error', error);
+        logError('error', error);
       }
     };
 
@@ -79,8 +80,6 @@ const FormAddReport = ({ open, onClose, updateState }) => {
   }, [dataUser]);
 
   const onSubmit = async (values) => {
-    console.log('values', values);
-
     await API.postReport(values)
       .then(() => {
         toast.success('Berhasil menambah data');
@@ -89,7 +88,7 @@ const FormAddReport = ({ open, onClose, updateState }) => {
         onClose();
       })
       .catch((err) => {
-        console.log('err post report', err);
+        logError('err post report', err);
         toast.error('Terjadi kesalahan, silahkan dicoba beberapa saat lagi');
       });
   };

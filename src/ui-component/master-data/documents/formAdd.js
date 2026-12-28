@@ -29,6 +29,7 @@ import TPPAssesments from 'utils/assesments/tpp';
 import CustomDatePicker from 'ui-component/components/forms/CustomDatePicker';
 import FileUploadDropzone from 'ui-component/components/forms/FileUploadDropzone';
 import { debounce } from 'lodash';
+import { logError } from 'utils/logError';
 
 const FormAdd = ({
   open,
@@ -73,15 +74,12 @@ const FormAdd = ({
 
   // update state
   useEffect(() => {
-    console.log('running');
     reset(initialValues);
 
     if (edit && data) {
       setFiles([{ name: data?.filename }]);
     }
   }, [data, reset]);
-
-  console.log('data', data);
 
   const onSubmit = debounce(async (values) => {
     setIsSubmit(true);
@@ -99,7 +97,7 @@ const FormAdd = ({
           setIsSubmit(false);
         })
         .catch((err) => {
-          console.log('err update user', err);
+          logError('err update user', err);
           reset();
           toast.error('Terjadi kesalahan, silakhkan coba kembali');
           setIsSubmit(false);
@@ -131,7 +129,7 @@ const FormAdd = ({
           }
           reset();
           toast.error('Terjadi kesalahan, silahkan coba kembali!!');
-          console.log('error', err);
+          logError('error', err);
           setIsSubmit(false);
         });
     }
@@ -142,9 +140,9 @@ const FormAdd = ({
     if (file.name !== '') {
       data.append('doc', file.file);
 
-      await API.uploadDocument(data)
-        .then(() => console.log('succes upload file'))
-        .catch((err) => console.log('err image ', err));
+      await API.uploadDocument(data).catch((err) =>
+        logError('err image ', err)
+      );
     }
   };
 
@@ -152,10 +150,7 @@ const FormAdd = ({
     const maxSize = 2 * 1024 * 1024;
 
     // const timestamps = new Date().getTime();
-    console.log('files', acceptedFiles);
     acceptedFiles.forEach((file) => {
-      console.log('file', file);
-
       if (file.size > maxSize) {
         toast.error(
           'Ukuran file terlalu besar. Pastikan ukuran file tidak lebih dari 2 MB'

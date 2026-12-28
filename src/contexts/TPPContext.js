@@ -1,5 +1,6 @@
 import API from 'api';
 import { createContext, useCallback, useState } from 'react';
+import { logError } from 'utils/logError';
 
 export const TPPContext = createContext({});
 
@@ -19,7 +20,7 @@ const TPPProvider = (props) => {
         // console.log('data', data);
         setReports(data);
       })
-      .catch((err) => console.log('err data tfu', err));
+      .catch((err) => logError('err data tfu', err));
   }, []);
 
   const getDataTPPAssesment = useCallback(async (id, params) => {
@@ -30,7 +31,7 @@ const TPPProvider = (props) => {
         // console.log('data', data);
         setDataTPPAssesment(data);
       })
-      .catch((err) => console.log('err data tfu', err));
+      .catch((err) => logError('err data tfu', err));
   }, []);
 
   const getDataTPP = useCallback(async (id, params) => {
@@ -41,7 +42,7 @@ const TPPProvider = (props) => {
         // console.log('data', data);
         setDataTPP(data);
       })
-      .catch((err) => console.log('err data tpp', err));
+      .catch((err) => logError('err data tpp', err));
   }, []);
 
   const getTPPAssements = useCallback(async (params) => {
@@ -53,7 +54,7 @@ const TPPProvider = (props) => {
         setTotalPages(totalPages);
         setTppAssesments(data);
       })
-      .catch((err) => console.log('err data tpp', err));
+      .catch((err) => logError('err data tpp', err));
   }, []);
 
   const getTPPs = useCallback(async (params) => {
@@ -65,7 +66,7 @@ const TPPProvider = (props) => {
         setTotalPages(totalPages);
         setTpps(data);
       })
-      .catch((err) => console.log('err data tpp', err));
+      .catch((err) => logError('err data tpp', err));
   }, []);
 
   return (

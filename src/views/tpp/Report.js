@@ -18,6 +18,8 @@ import API from 'api';
 import { toast } from 'react-hot-toast';
 import DeleteDialog from 'ui-component/components/deleteDialog';
 import { AuthContext } from 'contexts/AuthContext';
+import moment from 'moment';
+import { logError } from 'utils/logError';
 
 const Report = () => {
   // context
@@ -46,19 +48,15 @@ const Report = () => {
   };
 
   const handleClickAction = (type, row) => {
-    switch (type) {
-      case 'offline':
-        navigate(`/tpp/assesment/offline/${row.type}/${row._id}`);
-        break;
-      case 'online':
-        navigate(`/tpp/assesment/online/${row.type}/${row._id}`);
-        break;
-      case 'delete':
-        console.log('delete click');
-        setDeleteModal({ open: true, text: row.name, id: row._id });
-        break;
-      default:
-        return;
+    if (type === 'delete') {
+      const period = row.report?.period;
+      setDeleteModal({
+        open: true,
+        text:
+          row.name ||
+          (period ? `periode ${moment(period).format('LL')}` : 'ini'),
+        id: row._id
+      });
     }
   };
 
@@ -70,13 +68,11 @@ const Report = () => {
         handleClose();
       })
       .catch((err) => {
-        console.log('err', err);
+        logError('err delete report', err);
         toast.error('Terjadi kesalahan, silahkan coba lagi!!');
       });
   };
 
-  console.log('data user', dataUser);
-  console.log('data report', reports);
   return (
     <Fragment>
       <Card sx={{ p: 3 }}>
@@ -113,7 +109,7 @@ const Report = () => {
           </Grid>
           <Grid item xs={12}>
             <CustomTable
-              data={_data}
+              data={reports || []}
               columns={ColumnHelperReport({
                 onAction: handleClickAction,
                 permissions: dataUser?.permissions
@@ -139,26 +135,5 @@ const Report = () => {
     </Fragment>
   );
 };
-
-const _data = [
-  {
-    recap: 'Puskesmas',
-    sorting: 'Sampai Tanggal',
-    quarter: 0,
-    year: '2023',
-    untilDate: new Date(),
-    discover: {
-      name: 'Hairul Muslimin, SKM',
-      occupation: 'Kepala Puskesmas',
-      empId: '197611122005021002'
-    },
-    reporter: {
-      name: 'Sanitarian Ahli Muda',
-      occupation: '',
-      empId: '198004202010012013'
-    },
-    status: 'Completed'
-  }
-];
 
 export default Report;

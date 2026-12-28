@@ -23,6 +23,7 @@ import { gridSpacing } from 'store/constant';
 import TitleCard from 'ui-component/cards/TitleCard';
 import StatusCard from 'ui-component/cards/StatusCard';
 import API from 'api';
+import { logError } from 'utils/logError';
 
 // ==============================|| DEFAULT DASHBOARD ||============================== //
 
@@ -155,7 +156,7 @@ const Dashboard = () => {
                 : { label: [], data: [] }
           }));
         })
-        .catch((err) => console.log('err', err));
+        .catch((err) => logError('err', err));
     };
 
     const getData = () => {

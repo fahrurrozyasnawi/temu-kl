@@ -1,5 +1,6 @@
 import API from 'api';
 import { createContext, useCallback, useState } from 'react';
+import { logError } from 'utils/logError';
 
 export const WaterContext = createContext({});
 
@@ -18,7 +19,7 @@ const WaterProvider = (props) => {
         // console.log('data', data);
         setDataWaterAssesment(data);
       })
-      .catch((err) => console.log('err data water', err));
+      .catch((err) => logError('err data water', err));
   }, []);
 
   const getDataWater = useCallback(async (id, params) => {
@@ -29,7 +30,7 @@ const WaterProvider = (props) => {
         // console.log('data', data);
         setDataWater(data);
       })
-      .catch((err) => console.log('err data water', err));
+      .catch((err) => logError('err data water', err));
   }, []);
 
   const getWaterAssements = useCallback(async (params) => {
@@ -41,7 +42,7 @@ const WaterProvider = (props) => {
         setTotalPages(totalPages);
         setWaterAssesments(data);
       })
-      .catch((err) => console.log('err data water', err));
+      .catch((err) => logError('err data water', err));
   }, []);
 
   const getWaters = useCallback(async (params) => {
@@ -53,7 +54,7 @@ const WaterProvider = (props) => {
         setTotalPages(totalPages);
         setWaters(data);
       })
-      .catch((err) => console.log('err data water', err));
+      .catch((err) => logError('err data water', err));
   }, []);
 
   return (

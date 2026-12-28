@@ -1,5 +1,6 @@
 import API from 'api';
 import { createContext, useCallback, useState } from 'react';
+import { logError } from 'utils/logError';
 
 export const SanitaryContext = createContext({});
 
@@ -18,7 +19,7 @@ const SanitaryProvider = (props) => {
         // console.log('data', data);
         setDataSanitary(data);
       })
-      .catch((err) => console.log('err data sanitary', err));
+      .catch((err) => logError('err data sanitary', err));
   }, []);
 
   const getSanitaryAssements = useCallback(async (params) => {
@@ -30,7 +31,7 @@ const SanitaryProvider = (props) => {
         setTotalPages(totalPages);
         setSanitaryAssesments(data);
       })
-      .catch((err) => console.log('err data sanitary', err));
+      .catch((err) => logError('err data sanitary', err));
   }, []);
 
   const getDataSanitaryAssement = useCallback(async (id, params) => {
@@ -41,7 +42,7 @@ const SanitaryProvider = (props) => {
         // console.log('data', data);
         setDataSanitaryAssesment(data);
       })
-      .catch((err) => console.log('err data sanitary', err));
+      .catch((err) => logError('err data sanitary', err));
   }, []);
 
   const getSanitaries = useCallback(async (params) => {
@@ -53,7 +54,7 @@ const SanitaryProvider = (props) => {
         setTotalPages(totalPages);
         setSanitaries(data);
       })
-      .catch((err) => console.log('err data sanitary', err));
+      .catch((err) => logError('err data sanitary', err));
   }, []);
 
   return (

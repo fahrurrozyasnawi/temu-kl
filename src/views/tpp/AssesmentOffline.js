@@ -28,10 +28,13 @@ import { TPPContext } from 'contexts/TPPContext';
 import CustomDatePicker from 'ui-component/components/forms/CustomDatePicker';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
+import { choiceAnswer, generateAssesments } from 'utils/offlineAssesment';
+import { calculateTPPScore } from 'utils/score';
 import API from 'api';
 import CustomAutocomplete from 'ui-component/components/forms/CustomAutocomplete';
 import TPPAssesments from 'utils/assesments/tpp';
 import { flattenData } from 'utils/generator';
+import { logError } from 'utils/logError';
 
 const AssesmentOffline = () => {
   const { _id, type } = useParams();
@@ -79,7 +82,6 @@ const AssesmentOffline = () => {
   };
 
   const handleDocument = useCallback((acceptedFiles) => {
-    console.log('file', acceptedFiles);
     const reader = new FileReader();
 
     const file = acceptedFiles[0];
@@ -105,8 +107,6 @@ const AssesmentOffline = () => {
         toast.error('Harap masukkan file dengan tipe sentra yang sesuai');
         return;
       }
-
-      console.log('type sentra', sentraType);
     } else {
       assesmentTemplate = TPPAssesments.find(
         (i) => i.name === dataTPP?.type
@@ -138,10 +138,16 @@ const AssesmentOffline = () => {
       const workSheet = workbook.Sheets[sheetName];
 
       const jsonData = XLSX.utils.sheet_to_json(workSheet);
-      const dataGenerated = generateAssesments(assesmentTemplate, jsonData);
-
-      console.log('json data', jsonData);
-      console.log('data', dataGenerated);
+      let dataGenerated;
+      try {
+        dataGenerated = generateAssesments(assesmentTemplate, jsonData, {
+          toAnswer: choiceAnswer,
+          typeCatering: dataTPP?.typeCatering
+        });
+      } catch (error) {
+        toast.error(error.message);
+        return;
+      }
 
       setFileName(file.name);
       setValue('assesments', dataGenerated);
@@ -192,7 +198,6 @@ const AssesmentOffline = () => {
 
   const onSubmit = async (values) => {
     setIsSubmit(true);
-    console.log('values', values);
 
     // check if user has uploaded file
     if (!fileName) {
@@ -222,24 +227,16 @@ const AssesmentOffline = () => {
       default:
         break;
     }
-    console.log('values', values);
 
-    let score = 0;
-    const assesment = [...values.assesments];
-
-    // values.assesments = removeScoreProperty(assesment);
-    values.score = calculateScore(assesment, score);
-
-    console.log('values', values);
+    values.score = calculateTPPScore(values.assesments);
 
     await API.postTPPAssement(values, { tppType: type })
       .then((res) => {
-        console.log('success post data');
         navigate(-1);
         toast.success('Berhasil menambah data');
       })
       .catch((err) => {
-        console.log('err post tpp assesment', err);
+        logError('err post tpp assesment', err);
         toast.error('Terjadi kesalahan, silahkan dicoba beberapa saat lagi');
       });
   };
@@ -377,45 +374,6 @@ const AssesmentOffline = () => {
       </Card>
     </Fragment>
   );
-};
-
-const calculateScore = (data, score) => {
-  for (const item of data) {
-    if (item && typeof item === 'object') {
-      for (const [key, value] of Object.entries(item)) {
-        if (value === 'Tidak') {
-          score = score + item.score;
-        }
-        if (key === 'children' && Array.isArray(item.children)) {
-          score = calculateScore(item.children, score);
-        }
-      }
-    }
-  }
-
-  return score;
-};
-
-const generateAssesments = (template, xlsx) => {
-  return template.map((obj) => {
-    const matchingName = xlsx.find(
-      (item) => item['VARIABEL/KOMPONEN'] === obj.name
-    );
-
-    if (matchingName && obj.hasOwnProperty('value')) {
-      if (matchingName.hasOwnProperty('NILAI')) {
-        obj.value = matchingName.NILAI;
-      } else {
-        obj.value = '';
-      }
-    }
-
-    if (obj.children) {
-      obj.children = generateAssesments(obj.children, xlsx);
-    }
-
-    return obj;
-  });
 };
 
 export default AssesmentOffline;

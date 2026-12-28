@@ -7,6 +7,7 @@ import * as Yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
 import API from 'api';
+import useSubmitLock from 'hooks/useSubmitLock';
 import {
   Box,
   Button,
@@ -19,6 +20,7 @@ import {
 import CustomDatePicker from 'ui-component/components/forms/CustomDatePicker';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
+import { logError } from 'utils/logError';
 
 const Counseling = () => {
   const { _id } = useParams();
@@ -32,7 +34,7 @@ const Counseling = () => {
     useContext(SanitaryContext);
 
   // useState
-  const [isSubmit, setIsSubmit] = useState(false);
+  const { isSubmit, lock, unlock } = useSubmitLock();
 
   // use effect
   useEffect(() => {
@@ -90,17 +92,16 @@ const Counseling = () => {
   }, [dataSanitaryAssesment]);
 
   const onSubmit = async (values) => {
-    console.log('values', values);
-    setIsSubmit(true);
+    if (!lock()) return;
 
     await API.putSanitaryAssement(_id, values)
       .then((res) => {
-        console.log('success post data');
         navigate(-1);
         toast.success('Berhasil menambah data');
       })
       .catch((err) => {
-        console.log('err post tpp assesment', err);
+        logError('err post tpp assesment', err);
+        unlock();
         toast.error('Terjadi kesalahan, silahkan dicoba beberapa saat lagi');
       });
   };

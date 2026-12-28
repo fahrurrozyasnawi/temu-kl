@@ -79,8 +79,6 @@ const ViewData = () => {
     setOpenPrint(false);
   };
 
-  console.log('data tfu', tfuAssesments);
-
   return (
     <Fragment>
       <Grid container spacing={2} alignItems="center" justifyContent="center">

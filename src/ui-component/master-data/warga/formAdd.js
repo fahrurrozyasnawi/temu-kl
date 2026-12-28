@@ -23,6 +23,7 @@ import Scrollbar from 'ui-component/components/ScrollBar';
 
 // third-party
 import PerfectScrollbar from 'react-perfect-scrollbar';
+import { logError } from 'utils/logError';
 
 const FormAdd = ({
   open,
@@ -107,8 +108,6 @@ const FormAdd = ({
   }, [data, reset]);
 
   const onSubmit = async (values) => {
-    console.log('values', values);
-
     if (edit) {
       await API.putResident(data?._id, values)
         .then((res) => {
@@ -118,7 +117,7 @@ const FormAdd = ({
           onClose();
         })
         .catch((err) => {
-          console.log('err update user', err);
+          logError('err update user', err);
           reset();
           toast.error('Terjadi kesalahan, silakhkan coba kembali');
         });

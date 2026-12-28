@@ -52,6 +52,5 @@ export function flattenData(data) {
     recursiveFlatten(item);
   });
 
-  console.log('result', result);
   return result;
 }

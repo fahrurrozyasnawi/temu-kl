@@ -1,13 +1,6 @@
 import React, { Fragment } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
-import {
-  Button,
-  Stack,
-  Typography,
-  Box,
-  IconButton,
-  Tooltip
-} from '@mui/material';
+import { Typography, Box, IconButton, Tooltip } from '@mui/material';
 
 // icons
 import DifferenceIcon from '@mui/icons-material/Difference';
@@ -20,37 +13,38 @@ import { filterActionButtons } from 'utils/permissions';
 const columnHelper = createColumnHelper();
 
 const ColumnHelperReport = (callback) => [
-  columnHelper.accessor('recap', {
-    header: 'Rekap'
-  }),
-  columnHelper.accessor('sorting', {
-    header: 'Sorting'
-  }),
-  columnHelper.accessor('quarter', {
-    header: 'Triwulan'
-  }),
-  columnHelper.accessor('year', {
-    header: 'Tahun',
+  columnHelper.accessor('report.period', {
+    header: 'Periode',
     cell: (info) => {
-      const year = Number(info.getValue());
-      return moment().year(year).format('Y');
+      const value = info.getValue();
+      return value ? moment(value).format('LL') : '-';
     }
   }),
-  columnHelper.accessor('untilDate', {
-    header: 'Sampai Tgl',
-    cell: (info) => moment(info.getValue()).format('LL')
-    // cell: (info) => 'Tes'
+  columnHelper.display({
+    header: 'Wilayah',
+    cell: ({ row }) => {
+      const report = row.original.report;
+      const area = [
+        report?.ward,
+        report?.district,
+        report?.region,
+        report?.province
+      ]
+        .map((i) => i?.nama)
+        .filter(Boolean)
+        .join(', ');
+      return <Typography>{area || '-'}</Typography>;
+    }
   }),
   columnHelper.display({
     header: 'Mengetahui',
     cell: ({ row }) => {
-      const data = row.original;
-      const discover = data.discover;
+      const person = row.original.report?.discover;
       return (
         <Box>
-          <Typography>{`Mengetahui : ${discover?.occupation}`}</Typography>
-          <Typography>{`Nama : ${discover?.name}`}</Typography>
-          <Typography>{`NIP : ${discover?.empId}`}</Typography>
+          <Typography>{`Jabatan : ${person?.occupation || '-'}`}</Typography>
+          <Typography>{`Nama : ${person?.name || '-'}`}</Typography>
+          <Typography>{`NIP : ${person?.empId || '-'}`}</Typography>
         </Box>
       );
     }
@@ -58,27 +52,15 @@ const ColumnHelperReport = (callback) => [
   columnHelper.display({
     header: 'Pelapor',
     cell: ({ row }) => {
-      const data = row.original;
-      const reporter = data.reporter;
+      const person = row.original.report?.reporter;
       return (
         <Box>
-          <Typography>{`Mengetahui : ${reporter?.occupation}`}</Typography>
-          <Typography>{`Nama : ${reporter?.name}`}</Typography>
-          <Typography>{`NIP : ${reporter?.empId}`}</Typography>
+          <Typography>{`Jabatan : ${person?.occupation || '-'}`}</Typography>
+          <Typography>{`Nama : ${person?.name || '-'}`}</Typography>
+          <Typography>{`NIP : ${person?.empId || '-'}`}</Typography>
         </Box>
       );
     }
-  }),
-  columnHelper.accessor('status', {
-    cell: (info) => {
-      const value = info.getValue();
-      return (
-        <Button variant="contained" color="success" sx={{ fontSize: 11 }}>
-          {value}
-        </Button>
-      );
-    },
-    header: 'Status'
   }),
   columnHelper.display({
     header: 'Aksi',
@@ -97,7 +79,7 @@ const ColumnHelperReport = (callback) => [
             </IconButton>
           </Tooltip> */}
           <Tooltip title="Download PDF">
-            <IconButton onClick={() => onAction('download', row)} size="small">
+            <IconButton onClick={() => onAction('download', data)} size="small">
               <PictureAsPdfIcon color="error" />
             </IconButton>
           </Tooltip>

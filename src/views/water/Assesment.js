@@ -29,11 +29,12 @@ import { WaterContext } from 'contexts/WaterContext';
 import { getLabel } from 'utils/generator';
 import CustomDatePicker from 'ui-component/components/forms/CustomDatePicker';
 import API from 'api';
+import { calculateWaterScore } from 'utils/score';
 import { toast } from 'react-hot-toast';
+import { logError } from 'utils/logError';
 
 const OnlineAssesment = () => {
   const { _id, type } = useParams();
-  console.log('type', type);
   const navigate = useNavigate();
 
   // context
@@ -75,23 +76,17 @@ const OnlineAssesment = () => {
   });
 
   const onSubmit = async (values) => {
-    let score = 0;
-    const assesment = [...values.assesments];
     setIsSubmit(true);
     values.water = _id; // add tpp idrowv
-    // values.assesments = removeScoreProperty(assesment);
-    values.score = calculateScore(assesment, score, type);
-
-    console.log('values', values);
+    values.score = calculateWaterScore(values.assesments);
 
     await API.postWaterAssement(values, { type })
       .then((res) => {
-        console.log('success post data');
         navigate(-1);
         toast.success('Berhasil menambah data');
       })
       .catch((err) => {
-        console.log('err post tpp assesment', err);
+        logError('err post tpp assesment', err);
         toast.error('Terjadi kesalahan, silahkan dicoba beberapa saat lagi');
       });
   };
@@ -384,23 +379,6 @@ export function RenderItem({
     </Fragment>
   );
 }
-
-const calculateScore = (data, score, type) => {
-  for (const item of data) {
-    if (item && typeof item === 'object') {
-      for (const [key, value] of Object.entries(item)) {
-        if (value === 'Ya') {
-          score++;
-        }
-        if (key === 'children' && Array.isArray(item.children)) {
-          score = calculateScore(item.children, score, type);
-        }
-      }
-    }
-  }
-
-  return score;
-};
 
 const removeScoreProperty = (arr) => {
   return arr.map((item) => {

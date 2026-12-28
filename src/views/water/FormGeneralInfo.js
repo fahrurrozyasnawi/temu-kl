@@ -24,6 +24,7 @@ import { Controller, useForm } from 'react-hook-form';
 import CustomTimePicker from 'ui-component/components/forms/CustomTimePicker';
 import CustomRadioGroup from 'ui-component/components/forms/CustomRadioGroup';
 import { WaterContext } from 'contexts/WaterContext';
+import { logError } from 'utils/logError';
 
 const FormGeneralInfo = () => {
   const navigate = useNavigate();
@@ -70,7 +71,7 @@ const FormGeneralInfo = () => {
         // console.log('data', data);
         setAreas((prev) => ({ ...prev, ward: data }));
       } catch (error) {
-        console.log('error', error);
+        logError('error', error);
       }
     };
 
@@ -174,12 +175,10 @@ const FormGeneralInfo = () => {
   }, [dataWater]);
 
   useEffect(() => {
-    console.log('run watch');
     // watch('');
   }, [watch('legality'), watch('isManagementRate')]);
 
   const onSubmit = async (values) => {
-    console.log('values', values);
     const _dataJSON = JSON.stringify(values);
     localStorage.setItem('water_form_info', _dataJSON);
 

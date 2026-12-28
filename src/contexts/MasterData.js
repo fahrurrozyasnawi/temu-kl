@@ -1,5 +1,6 @@
 import API from 'api';
 import React, { createContext, useCallback, useState } from 'react';
+import { logError } from 'utils/logError';
 
 export const MasterDataContext = createContext({});
 
@@ -18,7 +19,7 @@ const MasterDataProvider = (props) => {
         // console.log('data', data);
         setDocuments(data);
       })
-      .catch((err) => console.log('err data tfu', err));
+      .catch((err) => logError('err data tfu', err));
   }, []);
 
   const getDataDocument = useCallback(async (id, params) => {
@@ -29,7 +30,7 @@ const MasterDataProvider = (props) => {
         // console.log('data', data);
         setDataDocument(data);
       })
-      .catch((err) => console.log('err data tfu', err));
+      .catch((err) => logError('err data tfu', err));
   }, []);
 
   const getUsers = useCallback(async (params) => {
@@ -40,7 +41,7 @@ const MasterDataProvider = (props) => {
         // console.log('data', data);
         setUsers(data);
       })
-      .catch((err) => console.log('err data tfu', err));
+      .catch((err) => logError('err data tfu', err));
   }, []);
 
   const getPublicHealths = useCallback(async (params) => {
@@ -51,7 +52,7 @@ const MasterDataProvider = (props) => {
         // console.log('data', data);
         setPublicHealths(data);
       })
-      .catch((err) => console.log('err data tfu', err));
+      .catch((err) => logError('err data tfu', err));
   }, []);
 
   const getResidents = useCallback(async (params) => {
@@ -62,7 +63,7 @@ const MasterDataProvider = (props) => {
         // console.log('data', data);
         setResidents(data);
       })
-      .catch((err) => console.log('err data tfu', err));
+      .catch((err) => logError('err data tfu', err));
   }, []);
 
   return (

@@ -23,6 +23,7 @@ import Scrollbar from 'ui-component/components/ScrollBar';
 
 // third-party
 import PerfectScrollbar from 'react-perfect-scrollbar';
+import { logError } from 'utils/logError';
 
 const FormAdd = ({
   open,
@@ -91,7 +92,6 @@ const FormAdd = ({
         kode: i.kode,
         nama: i.nama
       }));
-      console.log('data', data);
       setAreas((prev) => ({ ...prev, province: data }));
     };
     fetchData();
@@ -115,7 +115,6 @@ const FormAdd = ({
   }, [data, reset]);
 
   const onSubmit = async (values) => {
-    console.log('values', values);
     if (edit) {
       await API.putPublicHealth(data?._id, values)
         .then((res) => {
@@ -125,7 +124,7 @@ const FormAdd = ({
           onClose();
         })
         .catch((err) => {
-          console.log('err update user', err);
+          logError('err update user', err);
           reset();
           toast.error('Terjadi kesalahan, silakhkan coba kembali');
         });

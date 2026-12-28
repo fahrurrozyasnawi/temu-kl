@@ -23,6 +23,7 @@ import CustomRadioGroup from 'ui-component/components/forms/CustomRadioGroup';
 import { toast } from 'react-hot-toast';
 import CustomDatePicker from 'ui-component/components/forms/CustomDatePicker';
 import { WaterContext } from 'contexts/WaterContext';
+import { logError } from 'utils/logError';
 
 const FormInspection = () => {
   const navigate = useNavigate();
@@ -109,7 +110,6 @@ const FormInspection = () => {
 
     const newValues = { ...values, ...dataGenInfoJSON };
 
-    console.log('final values', newValues);
     if (_id) {
       await API.putWater(_id, newValues)
         .then(() => {
@@ -118,7 +118,7 @@ const FormInspection = () => {
           toast.success('Berhasil menambah data');
         })
         .catch((err) => {
-          console.log('error', err);
+          logError('error', err);
           toast.error('Terjadi kesalahan, silahkan dicoba beberapa saat lagi');
         });
     } else {
@@ -129,7 +129,7 @@ const FormInspection = () => {
           toast.success('Berhasil menambah data');
         })
         .catch((err) => {
-          console.log('error', err);
+          logError('error', err);
           toast.error('Terjadi kesalahan, silahkan dicoba beberapa saat lagi');
         });
     }

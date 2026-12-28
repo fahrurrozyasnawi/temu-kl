@@ -14,6 +14,7 @@ import { getNestedProperty } from 'utils/generator';
 
 import usePagination from 'hooks/usePagination';
 import useSearch from 'hooks/useSearch';
+import { logError } from 'utils/logError';
 
 const TFU = () => {
   const navigate = useNavigate();
@@ -85,7 +86,6 @@ const TFU = () => {
         navigate(`/tpp/assesment/online/${row.type}/${row._id}`);
         break;
       case 'delete':
-        console.log('delete click');
         setDeleteModal({ open: true, text: row.name, id: row._id });
         break;
       default:
@@ -101,7 +101,7 @@ const TFU = () => {
         handleClose();
       })
       .catch((err) => {
-        console.log('err', err);
+        logError('err', err);
         toast.error('Terjadi kesalahan, silahkan coba lagi!!');
       });
   };

@@ -1,10 +1,11 @@
-import { lazy, useContext, useEffect } from 'react';
+import { lazy } from 'react';
 import { Navigate } from 'react-router-dom';
 
 // project imports
 import MainLayout from 'layout/MainLayout';
 import Loadable from 'ui-component/Loadable';
-import { AuthContext } from 'contexts/AuthContext';
+import PermissionRoute from './PermissionRoute';
+import { guardRoutes } from 'utils/permissions';
 
 // dashboard routing
 const DashboardDefault = Loadable(
@@ -91,10 +92,12 @@ const Documents = Loadable(lazy(() => import('views/master-data/documents')));
 
 // ==============================|| MAIN ROUTING ||============================== //
 
-const MainRoutes = (isAuth) => {
-  // const { getDataUser } = useContext(AuthContext);
+const guard = (permissions, element) => (
+  <PermissionRoute permissions={permissions}>{element}</PermissionRoute>
+);
 
-  return {
+const MainRoutes = (isAuth) => {
+  const routes = {
     path: '/',
     element: isAuth ? <MainLayout /> : <Navigate to="/login" />,
     children: [
@@ -379,6 +382,8 @@ const MainRoutes = (isAuth) => {
       }
     ]
   };
+
+  return { ...routes, children: guardRoutes(routes.children, guard) };
 };
 
 export default MainRoutes;

@@ -1,5 +1,6 @@
 import API from 'api';
 import React, { createContext, useCallback, useState } from 'react';
+import { logError } from 'utils/logError';
 
 export const TFUContext = createContext({});
 
@@ -19,7 +20,7 @@ const TFUProvider = (props) => {
         // console.log('data', data);
         setDataTFUAssesment(data);
       })
-      .catch((err) => console.log('err data tfu', err));
+      .catch((err) => logError('err data tfu', err));
   }, []);
 
   const getDataTFU = useCallback(async (id, params) => {
@@ -30,7 +31,7 @@ const TFUProvider = (props) => {
         // console.log('data', data);
         setDataTFU(data);
       })
-      .catch((err) => console.log('err data tfu', err));
+      .catch((err) => logError('err data tfu', err));
   }, []);
 
   const getTFUAssements = useCallback(async (params) => {
@@ -41,7 +42,7 @@ const TFUProvider = (props) => {
         // console.log('data', data);
         setTfuAssesments(data);
       })
-      .catch((err) => console.log('err data tfu', err));
+      .catch((err) => logError('err data tfu', err));
   }, []);
 
   const getTFUs = useCallback(async (params) => {
@@ -53,7 +54,7 @@ const TFUProvider = (props) => {
         setTotalPages(totalPages);
         setTfus(data);
       })
-      .catch((err) => console.log('err data tfu', err));
+      .catch((err) => logError('err data tfu', err));
   }, []);
 
   const getReports = useCallback(async (params) => {
@@ -64,7 +65,7 @@ const TFUProvider = (props) => {
         // console.log('data', data);
         setReports(data);
       })
-      .catch((err) => console.log('err data tfu', err));
+      .catch((err) => logError('err data tfu', err));
   }, []);
 
   return (

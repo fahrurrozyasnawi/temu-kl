@@ -47,27 +47,29 @@ export const filterMenuItems = (menuItems = [], permissions = []) => {
     });
 };
 
-export const filterRoutes = (routes, userPermissions = []) => {
-  return routes
-    .filter((route) => {
-      // If route has no permission, always include
-      if (!route.permission) return true;
+// userPermissions adalah daftar LARANGAN. "modul:all" melarang seluruh modul.
+export const isForbidden = (permission, userPermissions = []) =>
+  userPermissions.includes(permission) ||
+  userPermissions.includes(`${permission.split(':')[0]}:all`);
 
-      // if(!userPermissions.includes(route.permission))
-      // If route has permission, check if user has it
-      return !userPermissions.includes(route.permission);
-    })
-    .map((route) => {
-      // If route has children, filter them too
-      if (route.children) {
-        return {
-          ...route,
-          children: filterRoutes(route.children, userPermissions)
-        };
-      }
-      return route;
-    });
-};
+// Membungkus setiap halaman dengan izin miliknya dan milik induknya
+export const guardRoutes = (routes, guard, inherited = []) =>
+  routes.map((route) => {
+    const permissions = route.permission
+      ? [...inherited, route.permission]
+      : inherited;
+
+    return {
+      ...route,
+      ...(route.element &&
+        permissions.length && {
+          element: guard(permissions, route.element)
+        }),
+      ...(route.children && {
+        children: guardRoutes(route.children, guard, permissions)
+      })
+    };
+  });
 
 export const filterActionButtons = (permission, listPermissions = []) => {
   const isHavePermissions = !listPermissions.includes(permission);

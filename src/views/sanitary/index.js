@@ -16,6 +16,7 @@ import PerfectScrollbar from 'react-perfect-scrollbar';
 import { MasterDataContext } from 'contexts/MasterData';
 import usePagination from 'hooks/usePagination';
 import useSearch from 'hooks/useSearch';
+import { logError } from 'utils/logError';
 
 const Sanitary = () => {
   const navigate = useNavigate();
@@ -75,7 +76,6 @@ const Sanitary = () => {
   const handleClickAction = (type, row) => {
     switch (type) {
       case 'preview':
-        console.log('preview click', row);
         setDataRow((prev) => row);
         setOpenModal({ open: true, preview: true });
         break;
@@ -96,7 +96,6 @@ const Sanitary = () => {
         navigate(`/sanitary/assesment/online/${row._id}`);
         break;
       case 'delete':
-        console.log('delete click');
         setDeleteModal({ open: true, text: row.name, id: row._id });
         break;
       default:
@@ -112,7 +111,7 @@ const Sanitary = () => {
         handleClose();
       })
       .catch((err) => {
-        console.log('err', err);
+        logError('err', err);
         toast.error('Terjadi kesalahan, silahkan coba lagi!!');
       });
   };

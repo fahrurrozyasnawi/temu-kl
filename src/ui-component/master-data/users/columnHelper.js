@@ -24,6 +24,7 @@ import ImageIcon from '@mui/icons-material/Image';
 import API from 'api';
 import { toast } from 'react-hot-toast';
 import { filterActionButtons } from 'utils/permissions';
+import { logError } from 'utils/logError';
 
 const columnHelper = createColumnHelper();
 
@@ -69,7 +70,7 @@ const ColumnHelperUsers = (callback) => [
             toast.success('Status Berhasil diubah');
           })
           .catch((err) => {
-            console.log('err status', err);
+            logError('err status', err);
             toast.error('Gagal mengubah status');
           });
       };

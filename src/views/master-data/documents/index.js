@@ -12,6 +12,7 @@ import FormAdd from 'ui-component/master-data/documents/formAdd';
 import AddSections from 'ui-component/sections/AddSections';
 import CustomTable from 'ui-component/sections/customTable';
 import { getNestedProperty } from 'utils/generator';
+import { logError } from 'utils/logError';
 
 const Documents = () => {
   const navigate = useNavigate();
@@ -97,7 +98,6 @@ const Documents = () => {
         break;
 
       case 'delete':
-        console.log('delete click');
         setDeleteModal({ open: true, text: row.name, id: row._id });
         break;
       default:
@@ -113,7 +113,7 @@ const Documents = () => {
         handleClose();
       })
       .catch((err) => {
-        console.log('err', err);
+        logError('err', err);
         toast.error('Terjadi kesalahan, silahkan coba lagi!!');
       });
   };

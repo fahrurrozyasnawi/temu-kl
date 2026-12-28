@@ -9,6 +9,7 @@ import FormAdd from 'ui-component/master-data/warga/formAdd';
 import AddSections from 'ui-component/sections/AddSections';
 import CustomTable from 'ui-component/sections/customTable';
 import { getNestedProperty } from 'utils/generator';
+import { logError } from 'utils/logError';
 
 const Residents = () => {
   // context
@@ -85,12 +86,10 @@ const Residents = () => {
   const handleClickAction = (type, row) => {
     switch (type) {
       case 'preview':
-        console.log('preview click');
         setDataRow(row);
         setOpenModal({ open: true, preview: true });
         break;
       case 'edit':
-        console.log('edit click');
         setDataRow(row);
         setOpenModal({ open: true, edit: true });
         break;
@@ -98,7 +97,6 @@ const Residents = () => {
         setOpenModal({ ...openModal, open: true });
         break;
       case 'delete':
-        console.log('Delete', row);
         setDeleteModal({ open: true, text: row.name, id: row._id });
         break;
       default:
@@ -114,7 +112,7 @@ const Residents = () => {
         handleClose();
       })
       .catch((err) => {
-        console.log('err', err);
+        logError('err', err);
         toast.error('Terjadi kesalahan, silahkan coba lagi!!');
       });
   };

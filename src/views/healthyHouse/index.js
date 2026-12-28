@@ -13,6 +13,7 @@ import { toast } from 'react-hot-toast';
 import { getNestedProperty } from 'utils/generator';
 import usePagination from 'hooks/usePagination';
 import useSearch from 'hooks/useSearch';
+import { logError } from 'utils/logError';
 
 const HealthyHouse = () => {
   const navigate = useNavigate();
@@ -70,7 +71,6 @@ const HealthyHouse = () => {
   const handleClickAction = (type, row) => {
     switch (type) {
       case 'preview':
-        console.log('preview click', row);
         setDataRow((prev) => row);
         setOpenModal({ open: true, preview: true });
         break;
@@ -91,7 +91,6 @@ const HealthyHouse = () => {
         navigate(`/healthy-house/assesment/online/${row.type}/${row._id}`);
         break;
       case 'delete':
-        console.log('delete click');
         setDeleteModal({ open: true, text: row.name, id: row._id });
         break;
       default:
@@ -107,7 +106,7 @@ const HealthyHouse = () => {
         handleClose();
       })
       .catch((err) => {
-        console.log('err', err);
+        logError('err', err);
         toast.error('Terjadi kesalahan, silahkan coba lagi!!');
       });
   };

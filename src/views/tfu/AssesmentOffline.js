@@ -29,7 +29,10 @@ import { TFUContext } from 'contexts/TFUContext';
 import CustomDatePicker from 'ui-component/components/forms/CustomDatePicker';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
+import { generateAssesments } from 'utils/offlineAssesment';
+import { calculateTFUScore } from 'utils/score';
 import API from 'api';
+import { logError } from 'utils/logError';
 
 const AssesmentOffline = () => {
   const { _id } = useParams();
@@ -70,10 +73,7 @@ const AssesmentOffline = () => {
     navigate(-1);
   };
 
-  console.log('data tfu', dataTFU);
-
   const handleDocument = useCallback((acceptedFiles) => {
-    console.log('file', acceptedFiles);
     const reader = new FileReader();
 
     // validate data
@@ -97,7 +97,13 @@ const AssesmentOffline = () => {
         (i) => i.name === dataTFU?.type
       ).assesment;
 
-      const dataGenerated = generateAssesments(assesmentTemplate, jsonData);
+      let dataGenerated;
+      try {
+        dataGenerated = generateAssesments(assesmentTemplate, jsonData);
+      } catch (error) {
+        toast.error(error.message);
+        return;
+      }
 
       // console.log('data generated', dataGenerated);
       setValue('assesments', dataGenerated);
@@ -127,16 +133,16 @@ const AssesmentOffline = () => {
       return;
     }
 
-    console.log('values', values);
+    values.score = calculateTFUScore(values.assesments);
+
     await API.postTFUAssement(values)
       .then((res) => {
-        console.log('success post data');
         setFileName('');
         navigate(-1);
         toast.success('Berhasil menambah data');
       })
       .catch((err) => {
-        console.log('err post tfu assesment', err);
+        logError('err post tfu assesment', err);
         toast.error('Terjadi kesalahan, silahkan dicoba beberapa saat lagi');
       });
   };
@@ -230,28 +236,6 @@ const AssesmentOffline = () => {
       </Card>
     </Fragment>
   );
-};
-
-const generateAssesments = (template, xlsx) => {
-  return template.map((obj) => {
-    const matchingName = xlsx.find(
-      (item) => item['VARIABEL/KOMPONEN'] === obj.name
-    );
-
-    if (matchingName && obj.hasOwnProperty('value')) {
-      if (matchingName.hasOwnProperty('NILAI')) {
-        obj.value = 'Ya';
-      } else {
-        obj.value = 'Tidak';
-      }
-    }
-
-    if (obj.children) {
-      obj.children = generateAssesments(obj.children, xlsx);
-    }
-
-    return obj;
-  });
 };
 
 export default AssesmentOffline;

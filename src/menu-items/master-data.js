@@ -20,6 +20,7 @@ const masterData = {
       id: 'list-master-data-user',
       title: 'User',
       type: 'item',
+      permission: 'user:all',
       url: '/master-data/users',
       icon: icons.IconUser,
       breadcrumbs: false

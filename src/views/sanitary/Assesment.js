@@ -37,6 +37,7 @@ import { toast } from 'react-hot-toast';
 import BaseFormComponent from './baseForm';
 import { SanitaryContext } from 'contexts/SanitaryContext';
 import { AuthContext } from 'contexts/AuthContext';
+import { logError } from 'utils/logError';
 
 const OnlineAssesment = () => {
   const { _id } = useParams();
@@ -80,7 +81,7 @@ const OnlineAssesment = () => {
         // console.log('data', data);
         setAreas((prev) => ({ ...prev, ward: data }));
       } catch (error) {
-        console.log('error', error);
+        logError('error', error);
       }
     };
 
@@ -122,23 +123,19 @@ const OnlineAssesment = () => {
     // values.assesments = removeScoreProperty(assesment);
     // values.score = calculateScore(assesment, score, type);
 
-    console.log('values', values);
-
     await API.postSanitaryAssement(values)
       .then((res) => {
-        console.log('success post data');
         navigate(-1);
         toast.success('Berhasil menambah data');
       })
       .catch((err) => {
-        console.log('err post tpp assesment', err);
+        logError('err post tpp assesment', err);
         toast.error('Terjadi kesalahan, silahkan dicoba beberapa saat lagi');
       });
   };
 
   const handleTypeChange = (value) => {
     if (value) {
-      console.log('running');
       const _assesments =
         SanitaryAssesments.find((i) => i.name === value)?.assesment || [];
 

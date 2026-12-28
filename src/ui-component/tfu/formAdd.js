@@ -18,6 +18,7 @@ import * as Yup from 'yup';
 import { toast } from 'react-hot-toast';
 import CustomAutocomplete from 'ui-component/components/forms/CustomAutocomplete';
 import { MasterDataContext } from 'contexts/MasterData';
+import { logError } from 'utils/logError';
 
 const FormAdd = ({
   open,
@@ -78,7 +79,7 @@ const FormAdd = ({
         // console.log('data', data);
         setAreas((prev) => ({ ...prev, ward: data }));
       } catch (error) {
-        console.log('error', error);
+        logError('error', error);
       }
     };
 
@@ -122,7 +123,6 @@ const FormAdd = ({
     if (values.puskesmas === '') {
       delete values.puskesmas;
     }
-    console.log('values', values);
 
     if (edit) {
       await API.putTFU(data?._id, values)
@@ -133,7 +133,7 @@ const FormAdd = ({
           onClose();
         })
         .catch((err) => {
-          console.log('err update user', err);
+          logError('err update user', err);
           reset();
           toast.error('Terjadi kesalahan, silakhkan coba kembali');
         });

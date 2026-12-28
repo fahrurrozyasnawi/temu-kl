@@ -29,13 +29,17 @@ import { WaterContext } from 'contexts/WaterContext';
 import CustomDatePicker from 'ui-component/components/forms/CustomDatePicker';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
+import API from 'api';
+import { generateAssesments } from 'utils/offlineAssesment';
+import { calculateWaterScore } from 'utils/score';
+import { logError } from 'utils/logError';
 
 const AssesmentOffline = () => {
   const { _id } = useParams();
   const navigate = useNavigate();
 
   const initialValues = {
-    hh: _id,
+    water: _id,
     reviewer: '', // jenis (Depot, Gerai pangan, dll)
     assesmentDate: undefined
   };
@@ -69,17 +73,13 @@ const AssesmentOffline = () => {
     navigate(-1);
   };
 
-  console.log('data tfu', dataWater);
-
   const handleDocument = useCallback((acceptedFiles) => {
-    console.log('file', acceptedFiles);
     const reader = new FileReader();
 
     // validate data
     // If filename doesnt match with type, it will be return alert
     const file = acceptedFiles[0];
     const filename = file.name.split('_');
-    console.log('file name ', filename);
     if (!filename.includes(dataWater?.type)) {
       toast.error(`Harap masukkan file data peniliaian ${dataWater?.type}`);
       return;
@@ -97,9 +97,14 @@ const AssesmentOffline = () => {
         (i) => i.name === dataWater?.type
       ).assesment;
 
-      const dataGenerated = generateAssesments(assesmentTemplate, jsonData);
+      let dataGenerated;
+      try {
+        dataGenerated = generateAssesments(assesmentTemplate, jsonData);
+      } catch (error) {
+        toast.error(error.message);
+        return;
+      }
 
-      console.log('data generated', dataGenerated);
       setValue('assesments', dataGenerated);
       setFileName(file.name);
     };
@@ -127,15 +132,15 @@ const AssesmentOffline = () => {
       return;
     }
 
-    console.log('values', values);
+    values.score = calculateWaterScore(values.assesments);
+
     await API.postWaterAssement(values, { type: dataWater?.type })
       .then((res) => {
-        console.log('success post data');
         handleClose();
         toast.success('Berhasil menambah data');
       })
       .catch((err) => {
-        console.log('err post tpp assesment', err);
+        logError('err post tpp assesment', err);
         toast.error('Terjadi kesalahan, silahkan dicoba beberapa saat lagi');
       });
   };
@@ -229,28 +234,6 @@ const AssesmentOffline = () => {
       </Card>
     </Fragment>
   );
-};
-
-const generateAssesments = (template, xlsx) => {
-  return template.map((obj) => {
-    const matchingName = xlsx.find(
-      (item) => item['VARIABEL/KOMPONEN'] === obj.name
-    );
-
-    if (matchingName && obj.hasOwnProperty('value')) {
-      if (matchingName['NILAI']) {
-        obj.value = 'Ya';
-      } else {
-        obj.value = 'Tidak';
-      }
-    }
-
-    if (obj.children) {
-      obj.children = generateAssesments(obj.children, xlsx);
-    }
-
-    return obj;
-  });
 };
 
 export default AssesmentOffline;

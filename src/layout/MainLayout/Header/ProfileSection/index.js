@@ -45,7 +45,6 @@ import { AuthContext } from 'contexts/AuthContext';
 const ProfileSection = () => {
   // context
   const { logout, dataUser } = useContext(AuthContext);
-  console.log('data user', dataUser);
 
   const theme = useTheme();
   const customization = useSelector((state) => state.customization);
@@ -61,7 +60,6 @@ const ProfileSection = () => {
    * */
   const anchorRef = useRef(null);
   const handleLogout = async () => {
-    console.log('Logout');
     logout();
   };
 
