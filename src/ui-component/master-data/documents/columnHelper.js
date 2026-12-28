@@ -6,8 +6,7 @@ import {
   Typography,
   Box,
   IconButton,
-  Tooltip,
-  Link
+  Tooltip
 } from '@mui/material';
 
 // icons
@@ -15,7 +14,6 @@ import BorderColorIcon from '@mui/icons-material/BorderColor';
 import DeleteIcon from '@mui/icons-material/Delete';
 import DownloadIcon from '@mui/icons-material/Download';
 import { filterActionButtons } from 'utils/permissions';
-import StaticVar from 'config/StaticVar';
 
 const columnHelper = createColumnHelper();
 
@@ -82,9 +80,7 @@ const ColumnHelper = (callback) => [
         <Fragment>
           <Tooltip title="Download File">
             <IconButton
-              LinkComponent={Link}
-              href={`${StaticVar.URL_API}/document/download/${row.original.filename}`}
-              // onClick={() => onAction('download', row.original)}
+              onClick={() => onAction('download', row.original)}
               size="small"
               color="success"
             >

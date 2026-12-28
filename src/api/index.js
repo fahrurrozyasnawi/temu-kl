@@ -170,6 +170,11 @@ const uploadDocument = (data) =>
     }
   });
 const deleteDocument = (id) => api.delete(`/document/${id}`);
+// lewat axios agar token ikut di header Authorization
+const downloadDocument = (filename) =>
+  api.get(`/document/download/${encodeURIComponent(filename)}`, {
+    responseType: 'blob'
+  });
 
 // data area
 const getDataArea = (params) => api.get('/area', { params });
@@ -272,6 +277,7 @@ const API = {
   putDocument,
   deleteDocument,
   uploadDocument,
+  downloadDocument,
 
   getReports,
   getOneReport,

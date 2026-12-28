@@ -3,7 +3,13 @@ import API from 'api';
 import StaticVar from 'config/StaticVar';
 import { AuthContext } from 'contexts/AuthContext';
 import { MasterDataContext } from 'contexts/MasterData';
-import React, { Fragment, useContext, useEffect, useState } from 'react';
+import React, {
+  Fragment,
+  useContext,
+  useEffect,
+  useRef,
+  useState
+} from 'react';
 import { toast } from 'react-hot-toast';
 import { useNavigate } from 'react-router';
 import DeleteDialog from 'ui-component/components/deleteDialog';
@@ -40,6 +46,8 @@ const Documents = () => {
     text: '',
     id: ''
   });
+  // nama file yang unduhannya masih berjalan
+  const downloading = useRef(new Set());
 
   // use effect
   useEffect(() => {
@@ -86,6 +94,26 @@ const Documents = () => {
     }
   }, [documents, filterValue.search, filterValue.query, filterValue.isSearch]);
 
+  const onDownload = async ({ filename }) => {
+    if (!filename) {
+      toast.error('Dokumen ini belum memiliki file');
+      return;
+    }
+    if (downloading.current.has(filename)) return;
+    downloading.current.add(filename);
+
+    try {
+      const res = await API.downloadDocument(filename);
+      // saat 401, interceptor mengalihkan ke login dan tidak memberi respons
+      if (res) saveBlob(res.data, filename);
+    } catch (err) {
+      logError('error download', err);
+      toast.error(downloadErrorMessage(err));
+    } finally {
+      downloading.current.delete(filename);
+    }
+  };
+
   // console.log('sanitaries', sanitaries);
   const handleClickAction = (type, row) => {
     switch (type) {
@@ -99,6 +127,10 @@ const Documents = () => {
 
       case 'delete':
         setDeleteModal({ open: true, text: row.name, id: row._id });
+        break;
+
+      case 'download':
+        onDownload(row);
         break;
       default:
         return;
@@ -155,6 +187,29 @@ const Documents = () => {
       />
     </Fragment>
   );
+};
+
+const saveBlob = (blob, filename) => {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  // ditunda agar browser sempat mulai menyimpan
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+const downloadErrorMessage = (err) => {
+  if (err.response?.status === 404) return 'File tidak ditemukan di server';
+  if (err.response?.status === 403) {
+    return 'Anda tidak memiliki izin untuk mengunduh file ini';
+  }
+  if (err.code === 'ERR_NETWORK') {
+    return 'Gagal mengunduh file, periksa koneksi internet Anda';
+  }
+  return 'Gagal mengunduh file, silakan coba lagi';
 };
 
 const options = [
